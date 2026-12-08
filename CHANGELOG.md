@@ -1,5 +1,23 @@
 # Changelog
 
+## v1.4.3
+
+- monitoring: the chart's pre-upgrade job applies the VictoriaMetrics CRDs before each
+  upgrade (`victoria-metrics-operator.crds.upgrade.enabled`); without it the 0.100.0
+  operator crash-looped on the missing `VMEstimator` CRD
+- CI and `examples/requirements.yml`: k3s-ansible 1.3.0
+- `galaxy.yml` version matches the release tag again (it said 1.4.0 for v1.4.1 and v1.4.2)
+
+## v1.4.2
+
+- charts: argo-cd 10.20.4, external-secrets 2.15.0, victoria-metrics-k8s-stack 0.100.0
+  (removes the default dashboards that overlap or have no data), cloudnative-pg 0.29.2,
+  headlamp 0.46.0, csi-driver-nfs 4.13.6
+
+## v1.4.1
+
+- forgejo: chart 17.3.3 (Forgejo 15.0.12)
+
 ## v1.4.0
 
 - monitoring: far fewer alert messages. One message per alert name instead of per alert

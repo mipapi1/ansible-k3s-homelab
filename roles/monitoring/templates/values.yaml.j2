@@ -10,6 +10,11 @@
 fullnameOverride: vm
 
 victoria-metrics-operator:
+  # Helm doesn't update CRDs on upgrade; this pre-upgrade job applies the chart's CRDs
+  # first, so a new operator never starts against old CRDs (0.100.0 needed VMEstimator)
+  crds:
+    upgrade:
+      enabled: true
   operator:
     # Nothing here uses prometheus-operator objects
     disable_prometheus_converter: true
