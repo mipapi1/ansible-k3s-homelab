@@ -23,7 +23,7 @@ jobs:
           ansible-galaxy collection install /tmp/build/*.tar.gz
       - name: Install what the example playbook uses
         run: |
-          ansible-galaxy collection install git+https://github.com/k3s-io/k3s-ansible.git,1.2.2 \
+          ansible-galaxy collection install git+https://github.com/k3s-io/k3s-ansible.git,1.3.0 \
             ansible.utils ansible.posix community.hashi_vault
       - name: Render every template with example values
         run: ansible-playbook -i localhost, -c local tests/render.yml -e @tests/vars.yml
