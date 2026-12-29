@@ -78,6 +78,10 @@ defaultDatasources:
         isDefault: true
 
 grafana:
+  image:
+    # Security fixes newer than the chart's own version (0.102.0 ships 13.4.0). Remove once
+    # the chart ships 13.4.1 or later, or it holds Grafana back.
+    tag: 13.4.1-distroless
   # https://{{ monitoring_grafana_host }} -> proxy (TLS) -> Traefik -> Authelia login (2FA)
   # -> Grafana. Group `admins` gets in (Authelia's catch-all rule).
   ingress:

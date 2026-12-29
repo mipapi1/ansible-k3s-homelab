@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.4.6
+
+- security: Forgejo 15.0.15 and Grafana 13.4.1, set as image tags because the charts
+  don't ship them yet
+
 ## v1.4.5
 
 - headlamp: image 0.47.0, in step with chart 0.47.0 (it was still pinned to 0.45.0)
