@@ -2,7 +2,7 @@
 # https://github.com/authelia/authelia/releases
 authelia_image: ghcr.io/authelia/authelia:4.39.28@sha256:bd97cff4fcbf715b5ff1f9ae286afbe6033afce385302520b0368122d43a6f54
 # Session store; https://hub.docker.com/_/redis
-authelia_redis_image: docker.io/library/redis:8.2.3-alpine@sha256:08ad0b1d280850169a790dba1393ff7a90aef951fc19632cf4d3ce4f78e679ba
+authelia_redis_image: docker.io/library/redis:8.12.2-alpine@sha256:7c001f908c1ff6b7cb87fabf75dce17abea4de0f4a4a1e26d94a43a7c2a4ddb2
 
 # Login portal; every protected app redirects here
 authelia_url: "https://auth.{{ homelab_domain }}"

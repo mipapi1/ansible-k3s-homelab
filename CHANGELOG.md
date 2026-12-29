@@ -1,5 +1,15 @@
 # Changelog
 
+## v1.4.4
+
+- charts: longhorn 1.13.1, argo-cd 10.20.14 (Argo CD v3.6.7), forgejo 17.3.5,
+  cloudnative-pg 0.30.0 (operator 1.31.0), headlamp 0.47.0,
+  victoria-metrics-k8s-stack 0.102.0 (VictoriaMetrics v1.159.0, Grafana 13.4.0)
+- external-secrets 3.0.0 (major): the chart splits its aggregated edit role and adds
+  an `external-secrets-platform-admin` ClusterRole. The controller's service account,
+  used by the Vault ClusterSecretStore, is unchanged; stored API versions stay `v1`
+- images: authelia's redis 8.12.2, prometheus-pve-exporter 3.12.0
+
 ## v1.4.3
 
 - monitoring: the chart's pre-upgrade job applies the VictoriaMetrics CRDs before each
