@@ -4,6 +4,11 @@
 #   helm show values oci://code.forgejo.org/forgejo-helm/forgejo --version <forgejo_chart_version>
 #   app.ini keys: https://forgejo.org/docs/latest/admin/config-cheat-sheet/
 
+image:
+  # Security fixes newer than the chart's own version (17.3.5 ships 15.0.14). Remove once
+  # the chart ships 15.0.15 or later, or it holds Forgejo back.
+  tag: "15.0.15"
+
 # Git over HTTPS only: proxy (TLS) -> Traefik -> Forgejo
 ingress:
   enabled: true
