@@ -1,6 +1,6 @@
 namespace: mipapi1
 name: k3s_homelab
-version: 1.4.3
+version: 1.4.4
 readme: README.md
 authors:
   - mipapi1

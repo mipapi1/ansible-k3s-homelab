@@ -2,7 +2,7 @@
 # https://github.com/VictoriaMetrics/helm-charts/tree/master/charts/victoria-metrics-k8s-stack
 # Chart settings live in ../templates/values.yaml.j2
 # renovate: datasource=helm depName=victoria-metrics-k8s-stack registryUrl=https://victoriametrics.github.io/helm-charts/
-monitoring_chart_version: "0.100.0"
+monitoring_chart_version: "0.102.0"
 
 monitoring_grafana_host: "grafana.{{ homelab_domain }}"
 # Label on every series (vmagent externalLabels)
@@ -58,7 +58,7 @@ monitoring_node_symptom_alerts:
 #   <monitoring_vault_proxmox_key>   token-id (user@realm!name), token-secret
 monitoring_proxmox: false
 # https://github.com/prometheus-pve/prometheus-pve-exporter/releases
-monitoring_pve_exporter_image: prompve/prometheus-pve-exporter:3.10.1@sha256:5678b230735a80816755dc8b5e0fb139a6595e1d4271ace2d22ff82983d1bdf1
+monitoring_pve_exporter_image: prompve/prometheus-pve-exporter:3.12.0@sha256:e49466559449074596e762dd09c9a76c9be9b6a1ffacf7bc8ceb827169cb180e
 monitoring_pve_target: ""
 monitoring_vault_proxmox_key: k8s/monitoring/proxmox
 
