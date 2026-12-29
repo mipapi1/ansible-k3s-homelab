@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.4.5
+
+- headlamp: image 0.47.0, in step with chart 0.47.0 (it was still pinned to 0.45.0)
+- `examples/inventory.yml`: k3s v1.37.4
+
 ## v1.4.4
 
 - charts: longhorn 1.13.1, argo-cd 10.20.14 (Argo CD v3.6.7), forgejo 17.3.5,
