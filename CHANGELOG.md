@@ -1,5 +1,11 @@
 # Changelog
 
+## v1.4.9
+
+- monitoring: the logs NetworkPolicy blocked syslog from allowed senders; VictoriaLogs gets
+  1536Mi, 768Mi was too little for the first start. The syslog Service has no NodePort, which
+  would have skipped the sender check
+
 ## v1.4.8
 
 - monitoring: central logs (`monitoring_logs: true`): VictoriaLogs, a collector on every
