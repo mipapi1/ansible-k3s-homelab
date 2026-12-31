@@ -22,9 +22,11 @@ spec:
     labels:
       recurring-job.longhorn.io/source: enabled
       recurring-job-group.longhorn.io/no-backup: enabled
+  # The first start takes in every log file already on the nodes at once: with 768Mi it was
+  # OOM-killed twice (2026-12-31)
   resources:
-    requests: {cpu: 20m, memory: 128Mi}
-    limits: {memory: 768Mi}
+    requests: {cpu: 20m, memory: 256Mi}
+    limits: {memory: 1536Mi}
 {% if monitoring_logs_syslog_sources %}
   syslogSpec:
     tcpListeners:
@@ -115,13 +117,10 @@ spec:
       ports:
         - {port: 9428, protocol: TCP}
 {% if monitoring_logs_syslog_sources %}
-    # Syslog arrives through ServiceLB's pods, which also check the sender's address
-    - from:
-        - namespaceSelector:
-            matchLabels: {kubernetes.io/metadata.name: kube-system}
-          podSelector:
-            matchLabels: {svccontroller.k3s.cattle.io/svcname: logs-syslog}
-      ports:
+    # Syslog: who may send is checked by the Service (loadBalancerSourceRanges). It can't be
+    # checked here: kube-proxy takes the traffic straight from the node, and from another
+    # node it arrives with that node's pod-network address instead of the sender's.
+    - ports:
         - {port: 1514, protocol: TCP}
         - {port: 1514, protocol: UDP}
 ---
@@ -134,6 +133,8 @@ metadata:
   namespace: monitoring
 spec:
   type: LoadBalancer
+  # A NodePort would skip the check below
+  allocateLoadBalancerNodePorts: false
   loadBalancerSourceRanges: {{ monitoring_logs_syslog_sources | to_json }}
   selector:
     app.kubernetes.io/name: vlsingle
