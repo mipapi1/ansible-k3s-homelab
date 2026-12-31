@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.4.7
+
+- forgejo: PostgreSQL 18.7 (minor update; the database restarts once)
+
 ## v1.4.6
 
 - security: Forgejo 15.0.15 and Grafana 13.4.1, set as image tags because the charts
