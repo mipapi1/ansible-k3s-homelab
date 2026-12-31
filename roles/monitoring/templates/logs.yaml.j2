@@ -22,6 +22,9 @@ spec:
     labels:
       recurring-job.longhorn.io/source: enabled
       recurring-job-group.longhorn.io/no-backup: enabled
+      # Leaving the default group also skipped its weekly trim, so space freed by
+      # deleted data was never given back to the disks
+      recurring-job.longhorn.io/trim-weekly: enabled
   # The first start takes in every log file already on the nodes at once: with 768Mi it was
   # OOM-killed twice (2026-12-31)
   resources:

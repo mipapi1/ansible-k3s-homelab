@@ -30,9 +30,10 @@ spec:
           labels: {severity: warning, category: security}
           annotations:
             summary: "{{ $value }} failed SSH logins on {{ $labels.hostname }} in 5 minutes"
+        # "invalid PVE ticket" is a browser tab left open too long, not a login
         - alert: ProxmoxFailedLogins
           expr: >-
-            _time:5m app_name:~"^(pvedaemon|pveproxy)" "authentication failure"
+            _time:5m app_name:~"^(pvedaemon|pveproxy)" "authentication failure" !"invalid PVE ticket"
             | stats by (hostname) count() as hits | filter hits:>=3
           labels: {severity: warning, category: security}
           annotations:
