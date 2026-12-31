@@ -47,6 +47,13 @@ vmagent:
 
 vmalert:
   spec:
+{% if monitoring_logs | bool %}
+    # Log rules (LogsQL) belong to the second vmalert, see logs.yaml.j2
+    ruleNamespaceSelector: {}
+    ruleSelector:
+      matchExpressions:
+        - {key: homelab/rule-type, operator: NotIn, values: [logs]}
+{% endif %}
     resources:
       requests: {cpu: 10m, memory: 64Mi}
       limits: {memory: 256Mi}

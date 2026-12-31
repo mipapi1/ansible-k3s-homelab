@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.4.8
+
+- monitoring: central logs (`monitoring_logs: true`): VictoriaLogs, a collector on every
+  node, optional syslog from other devices, and alerts on failed sign-ins. Off by default
+
 ## v1.4.7
 
 - forgejo: PostgreSQL 18.7 (minor update; the database restarts once)

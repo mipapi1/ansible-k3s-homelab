@@ -85,6 +85,27 @@
   become: false
   run_once: true
 
+- name: Deploy central logs (VictoriaLogs, collectors)
+  kubernetes.core.k8s:
+    context: "{{ cluster_context }}"
+    state: present
+    template: logs.yaml.j2
+  when: monitoring_logs | bool
+  delegate_to: localhost
+  become: false
+  run_once: true
+
+- name: Deploy the log alert rules
+  kubernetes.core.k8s:
+    context: "{{ cluster_context }}"
+    state: present
+    src: "{{ role_path }}/files/{{ item }}"
+  loop: [logs-rules.yaml, logs-health-rules.yaml]
+  when: monitoring_logs | bool
+  delegate_to: localhost
+  become: false
+  run_once: true
+
 # Grafana's sidecar loads every ConfigMap labelled grafana_dashboard=1
 - name: Deploy the homelab dashboards
   kubernetes.core.k8s:

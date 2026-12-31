@@ -14,5 +14,7 @@ authelia_oidc_apps:
     redirect_uris: ["https://budget.example.com/openid/callback"]
 monitoring_proxmox: true
 monitoring_pve_target: 192.168.10.11
+monitoring_logs: true
+monitoring_logs_syslog_sources: [192.168.20.1/32, 192.168.10.0/24]
 monitoring_opnsense_node_exporter: true
 monitoring_opnsense_target: "192.168.20.1:9100"

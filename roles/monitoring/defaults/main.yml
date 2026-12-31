@@ -66,3 +66,15 @@ monitoring_vault_proxmox_key: k8s/monitoring/proxmox
 # installed, or its target shows as down.
 monitoring_opnsense_node_exporter: false
 monitoring_opnsense_target: ""
+
+# Central logs: VictoriaLogs with a collector on every node, log alert rules and a web UI
+# at https://<monitoring_logs_host>/select/vmui behind Authelia
+monitoring_logs: false
+monitoring_logs_host: "logs.{{ homelab_domain }}"
+monitoring_logs_retention: 30d
+# The volume can fill completely on every Longhorn replica: keep it small, and the cap below it
+monitoring_logs_storage: 8Gi
+monitoring_logs_max_disk: 6GiB
+# Who may send syslog (TCP/UDP 1514 on every node): the addresses the cluster sees, as
+# CIDRs. Empty = no syslog, container logs only.
+monitoring_logs_syslog_sources: []

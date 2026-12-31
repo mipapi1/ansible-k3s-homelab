@@ -1,0 +1,165 @@
+# Central logs (monitoring_logs): vlagent on every node reads all container logs, and
+# devices outside the cluster send syslog -> VictoriaLogs stores both -> vmalert runs the
+# log alert rules (logs-rules.yaml) -> the same Alertmanager as the metric alerts.
+#
+# VictoriaLogs has no login of its own. Its web UI goes through Authelia, only the read
+# paths (/select) are routed, and the NetworkPolicy below keeps every other pod out.
+apiVersion: operator.victoriametrics.com/v1
+kind: VLSingle
+metadata:
+  name: logs
+  namespace: monitoring
+spec:
+  retentionPeriod: {{ monitoring_logs_retention }}
+  # Oldest days are deleted first once this is reached, so a noisy app can't fill the volume
+  retentionMaxDiskSpaceUsageBytes: {{ monitoring_logs_max_disk }}
+  storage:
+    accessModes: [ReadWriteOnce]
+    resources:
+      requests: {storage: {{ monitoring_logs_storage }}}
+  # Not in Longhorn's nightly backup, like the metrics (see vmsingle in values.yaml.j2)
+  storageMetadata:
+    labels:
+      recurring-job.longhorn.io/source: enabled
+      recurring-job-group.longhorn.io/no-backup: enabled
+  resources:
+    requests: {cpu: 20m, memory: 128Mi}
+    limits: {memory: 768Mi}
+{% if monitoring_logs_syslog_sources %}
+  syslogSpec:
+    tcpListeners:
+      - listenPort: 1514
+        streamFields: '["hostname","app_name"]'
+    udpListeners:
+      - listenPort: 1514
+        streamFields: '["hostname","app_name"]'
+  extraArgs:
+    # Old-style syslog (RFC 3164) carries local time without a zone
+    syslog.timezone: {{ monitoring_timezone }}
+{% endif %}
+---
+# One collector per node. Reads /var/log/containers and remembers its position on the node.
+apiVersion: operator.victoriametrics.com/v1
+kind: VLAgent
+metadata:
+  name: logs
+  namespace: monitoring
+spec:
+  k8sCollector:
+    enabled: true
+    # Traefik colours its log lines
+    decolorizeFields: [_msg]
+  remoteWrite:
+    - url: http://vlsingle-logs.monitoring.svc:9428/insert/native
+      # Kept on the node while VictoriaLogs is down
+      maxDiskUsage: 512MiB
+  resources:
+    requests: {cpu: 20m, memory: 64Mi}
+    limits: {memory: 256Mi}
+---
+# A second vmalert: one instance has one datasource, and the chart's reads metrics
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMAlert
+metadata:
+  name: logs
+  namespace: monitoring
+spec:
+  datasource:
+    url: http://vlsingle-logs.monitoring.svc:9428
+  notifiers:
+    - url: http://vmalertmanager-vm-0.vmalertmanager-vm.monitoring.svc:9093
+  # Alert state goes to VictoriaMetrics, so a restart doesn't forget pending alerts
+  remoteWrite:
+    url: http://vmsingle-vm.monitoring.svc:8428/api/v1/write
+  remoteRead:
+    url: http://vmsingle-vm.monitoring.svc:8428
+  evaluationInterval: 1m
+  extraArgs:
+    rule.defaultRuleType: vlogs
+    remoteWrite.disablePathAppend: "true"
+    external.url: https://{{ monitoring_logs_host }}
+  ruleNamespaceSelector: {}
+  ruleSelector:
+    matchLabels: {homelab/rule-type: logs}
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {memory: 128Mi}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: logs-ingress
+  namespace: monitoring
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: vlsingle
+      app.kubernetes.io/instance: logs
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: vlagent, app.kubernetes.io/instance: logs}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: vmalert, app.kubernetes.io/instance: logs}
+        - podSelector:
+            matchLabels: {app.kubernetes.io/name: vmagent}
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {app.kubernetes.io/name: traefik}
+        # Kubelet probes
+{% for cidr in monitoring_node_cidrs %}
+        - ipBlock: {cidr: {{ cidr }}}
+{% endfor %}
+      ports:
+        - {port: 9428, protocol: TCP}
+{% if monitoring_logs_syslog_sources %}
+    # Syslog arrives through ServiceLB's pods, which also check the sender's address
+    - from:
+        - namespaceSelector:
+            matchLabels: {kubernetes.io/metadata.name: kube-system}
+          podSelector:
+            matchLabels: {svccontroller.k3s.cattle.io/svcname: logs-syslog}
+      ports:
+        - {port: 1514, protocol: TCP}
+        - {port: 1514, protocol: UDP}
+---
+# Syslog on every node's address, port 1514. Its own Service, so VictoriaLogs' HTTP port
+# (no login, can also write and delete) is never exposed with it.
+apiVersion: v1
+kind: Service
+metadata:
+  name: logs-syslog
+  namespace: monitoring
+spec:
+  type: LoadBalancer
+  loadBalancerSourceRanges: {{ monitoring_logs_syslog_sources | to_json }}
+  selector:
+    app.kubernetes.io/name: vlsingle
+    app.kubernetes.io/instance: logs
+  ports:
+    - {name: syslog-tcp, port: 1514, targetPort: 1514, protocol: TCP}
+    - {name: syslog-udp, port: 1514, targetPort: 1514, protocol: UDP}
+{% endif %}
+---
+# https://{{ monitoring_logs_host }}/select/vmui, behind Authelia (Middleware in grafana.yaml.j2)
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: logs
+  namespace: monitoring
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: monitoring-authelia@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: {{ monitoring_logs_host }}
+      http:
+        paths:
+          - path: /select
+            pathType: Prefix
+            backend:
+              service:
+                name: vlsingle-logs
+                port: {number: 9428}
