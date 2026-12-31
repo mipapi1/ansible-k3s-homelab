@@ -1,0 +1,17 @@
+# Watches the log pipeline itself (metrics, so it still works when logs don't)
+apiVersion: operator.victoriametrics.com/v1beta1
+kind: VMRule
+metadata:
+  name: homelab-logs-health
+  namespace: monitoring
+spec:
+  groups:
+    - name: logs
+      rules:
+        - alert: NoLogsArriving
+          expr: (sum(rate(vl_rows_ingested_total[10m])) or vector(0)) == 0
+          for: 15m
+          labels: {severity: warning}
+          annotations:
+            summary: "VictoriaLogs has received nothing for 15 minutes"
+            description: "The log alerts can't fire. Check the vlsingle-logs and vlagent-logs pods in monitoring."
