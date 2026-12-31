@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.4.10
+
+- monitoring: Longhorn trims the metrics and logs volumes weekly (job `trim-weekly`)
+- monitoring: an expired Proxmox session no longer counts as a failed login
+
 ## v1.4.9
 
 - monitoring: the logs NetworkPolicy blocked syslog from allowed senders; VictoriaLogs gets
