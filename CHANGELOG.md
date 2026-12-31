@@ -5,6 +5,7 @@
 - monitoring: the logs NetworkPolicy blocked syslog from allowed senders; VictoriaLogs gets
   1536Mi, 768Mi was too little for the first start. The syslog Service has no NodePort, which
   would have skipped the sender check
+- monitoring: the log alerts are checked every minute instead of every 5
 
 ## v1.4.8
 

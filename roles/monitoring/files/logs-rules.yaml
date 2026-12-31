@@ -1,6 +1,7 @@
 # Alerts on log contents (LogsQL), run by the "logs" vmalert; the label keeps them away
-# from the chart's vmalert, which only understands metrics. Without a _time filter a rule
-# looks at the last `interval`. category=security: see the route in external-secrets.yaml.j2.
+# from the chart's vmalert, which only understands metrics. Rules run every minute over
+# the last 5 (_time:5m): with a 5m interval an alert could come 10 minutes late.
+# category=security: see the route in external-secrets.yaml.j2.
 apiVersion: operator.victoriametrics.com/v1beta1
 kind: VMRule
 metadata:
@@ -11,11 +12,11 @@ spec:
   groups:
     - name: sign-in
       type: vlogs
-      interval: 5m
+      interval: 1m
       rules:
         - alert: AutheliaFailedLogins
           expr: >-
-            {kubernetes.pod_namespace="authelia"} "Unsuccessful"
+            _time:5m {kubernetes.pod_namespace="authelia"} "Unsuccessful"
             | stats count() as hits | filter hits:>=5
           labels: {severity: warning, category: security}
           annotations:
@@ -24,21 +25,21 @@ spec:
         # sshd on the firewall, Proxmox hosts and VMs that send syslog
         - alert: SSHFailedLogins
           expr: >-
-            app_name:~"^sshd" ("Failed password" or "Invalid user" or "authentication error")
+            _time:5m app_name:~"^sshd" ("Failed password" or "Invalid user" or "authentication error")
             | stats by (hostname) count() as hits | filter hits:>=5
           labels: {severity: warning, category: security}
           annotations:
             summary: "{{ $value }} failed SSH logins on {{ $labels.hostname }} in 5 minutes"
         - alert: ProxmoxFailedLogins
           expr: >-
-            app_name:~"^(pvedaemon|pveproxy)" "authentication failure"
+            _time:5m app_name:~"^(pvedaemon|pveproxy)" "authentication failure"
             | stats by (hostname) count() as hits | filter hits:>=3
           labels: {severity: warning, category: security}
           annotations:
             summary: "{{ $value }} failed Proxmox logins on {{ $labels.hostname }} in 5 minutes"
         - alert: FirewallFailedLogins
           expr: >-
-            "Web GUI authentication error"
+            _time:5m "Web GUI authentication error"
             | stats by (hostname) count() as hits | filter hits:>=3
           labels: {severity: warning, category: security}
           annotations:
